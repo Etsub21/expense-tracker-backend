@@ -11,7 +11,7 @@ class TransactionController extends Controller
 {
     public function index(): JsonResponse
     {
-        return response()->json(Transaction::where('user_id', auth()->id())->get());
+        return response()->json(Transaction::with('category')->where('user_id', auth()->id())->latest()->get());
     }
 
     public function store(Request $request): JsonResponse

@@ -18,10 +18,12 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:255',
+            'type' => 'required|in:income,expense',
         ]);
 
         $category = Category::create([
             'name' => $validated['name'],
+            'type' => $validated['type'],
             'user_id' => auth()->id(),
         ]);
 
@@ -39,7 +41,8 @@ class CategoryController extends Controller
         $this->authorizeCategory($category);
 
         $validated = $request->validate([
-            'name' => 'required|string|max:255',
+            'name' => 'sometimes|string|max:255',
+            'type' => 'sometimes|in:income,expense',
         ]);
 
         $category->update($validated);
