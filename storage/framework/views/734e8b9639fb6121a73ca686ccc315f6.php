@@ -294,26 +294,16 @@ unset($__errorArgs, $__bag); ?>
                             </svg>
                         </div>
                         <select name="category_id" id="category_id" class="form-control" required>
-                        <option value="" disabled selected>Select a category</option>
-                        
-                        <optgroup label="Income Categories">
-                            <?php $__currentLoopData = $categories->where('type', 'income'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($category->id); ?>" <?php echo e(old('category_id') == $category->id ? 'selected' : ''); ?>>
+                            <option value="" disabled selected>Select a category</option>
+                            <?php $__currentLoopData = $categories; $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
+                                <option value="<?php echo e($category->id); ?>" 
+                                        data-type="<?php echo e($category->type); ?>"
+                                        <?php echo e(old('category_id') == $category->id ? 'selected' : ''); ?>>
                                     <?php echo e($category->name); ?>
 
                                 </option>
                             <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </optgroup>
-
-                        <optgroup label="Expense Categories">
-                            <?php $__currentLoopData = $categories->where('type', 'expense'); $__env->addLoop($__currentLoopData); foreach($__currentLoopData as $category): $__env->incrementLoopIndices(); $loop = $__env->getLastLoop(); ?>
-                                <option value="<?php echo e($category->id); ?>" <?php echo e(old('category_id') == $category->id ? 'selected' : ''); ?>>
-                                    <?php echo e($category->name); ?>
-
-                                </option>
-                            <?php endforeach; $__env->popLoop(); $loop = $__env->getLastLoop(); ?>
-                        </optgroup>
-                    </select>
+                        </select>
                         <div style="position: absolute; right: 16px; pointer-events: none; color: var(--text-muted);">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -384,5 +374,42 @@ unset($__errorArgs, $__bag); ?>
             </form>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeRadios = document.querySelectorAll('input[name="type"]');
+            const categorySelect = document.getElementById('category_id');
+            const categoryOptions = Array.from(categorySelect.querySelectorAll('option:not([disabled])'));
+
+            function filterCategories() {
+                const selectedType = document.querySelector('input[name="type"]:checked').value;
+                let firstVisibleOptionSet = false;
+                
+                categoryOptions.forEach(option => {
+                    if (option.getAttribute('data-type') === selectedType) {
+                        option.hidden = false;
+                        option.disabled = false;
+                        option.style.display = 'block';
+                    } else {
+                        option.hidden = true;
+                        option.disabled = true;
+                        option.style.display = 'none';
+                    }
+                });
+
+                // Clear selection if it's no longer valid for the type
+                const currentOption = categorySelect.options[categorySelect.selectedIndex];
+                if (currentOption && currentOption.value !== "" && (currentOption.disabled || currentOption.hidden)) {
+                    categorySelect.value = "";
+                }
+            }
+
+            typeRadios.forEach(radio => {
+                radio.addEventListener('change', filterCategories);
+            });
+
+            // Initial filter
+            filterCategories();
+        });
+    </script>
 <?php $__env->stopSection(); ?>
 <?php echo $__env->make('layouts.app', array_diff_key(get_defined_vars(), ['__data' => 1, '__path' => 1]))->render(); ?><?php /**PATH C:\xampp\htdocs\expense-tracker-backend\resources\views/transactions/create.blade.php ENDPATH**/ ?>

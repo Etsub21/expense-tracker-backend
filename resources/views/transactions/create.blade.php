@@ -280,24 +280,15 @@
                             </svg>
                         </div>
                         <select name="category_id" id="category_id" class="form-control" required>
-                        <option value="" disabled selected>Select a category</option>
-                        
-                        <optgroup label="Income Categories">
-                            @foreach($categories->where('type', 'income') as $category)
-                                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
+                            <option value="" disabled selected>Select a category</option>
+                            @foreach($categories as $category)
+                                <option value="{{ $category->id }}" 
+                                        data-type="{{ $category->type }}"
+                                        {{ old('category_id') == $category->id ? 'selected' : '' }}>
                                     {{ $category->name }}
                                 </option>
                             @endforeach
-                        </optgroup>
-
-                        <optgroup label="Expense Categories">
-                            @foreach($categories->where('type', 'expense') as $category)
-                                <option value="{{ $category->id }}" {{ old('category_id') == $category->id ? 'selected' : '' }}>
-                                    {{ $category->name }}
-                                </option>
-                            @endforeach
-                        </optgroup>
-                    </select>
+                        </select>
                         <div style="position: absolute; right: 16px; pointer-events: none; color: var(--text-muted);">
                             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
                                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -347,4 +338,41 @@
             </form>
         </div>
     </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const typeRadios = document.querySelectorAll('input[name="type"]');
+            const categorySelect = document.getElementById('category_id');
+            const categoryOptions = Array.from(categorySelect.querySelectorAll('option:not([disabled])'));
+
+            function filterCategories() {
+                const selectedType = document.querySelector('input[name="type"]:checked').value;
+                let firstVisibleOptionSet = false;
+                
+                categoryOptions.forEach(option => {
+                    if (option.getAttribute('data-type') === selectedType) {
+                        option.hidden = false;
+                        option.disabled = false;
+                        option.style.display = 'block';
+                    } else {
+                        option.hidden = true;
+                        option.disabled = true;
+                        option.style.display = 'none';
+                    }
+                });
+
+                // Clear selection if it's no longer valid for the type
+                const currentOption = categorySelect.options[categorySelect.selectedIndex];
+                if (currentOption && currentOption.value !== "" && (currentOption.disabled || currentOption.hidden)) {
+                    categorySelect.value = "";
+                }
+            }
+
+            typeRadios.forEach(radio => {
+                radio.addEventListener('change', filterCategories);
+            });
+
+            // Initial filter
+            filterCategories();
+        });
+    </script>
 @endsection

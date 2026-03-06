@@ -347,8 +347,6 @@
                 class="nav-link <?php echo e(request()->routeIs('dashboard') ? 'active' : ''); ?>">Dashboard</a>
             <a href="<?php echo e(route('transactions.index')); ?>"
                 class="nav-link <?php echo e(request()->routeIs('transactions.*') ? 'active' : ''); ?>">Transactions</a>
-            <a href="<?php echo e(route('categories.index')); ?>"
-                class="nav-link <?php echo e(request()->routeIs('categories.*') ? 'active' : ''); ?>">Categories</a>
         </div>
 
         <div class="nav-right">
