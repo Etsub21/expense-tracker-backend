@@ -19,6 +19,7 @@ class RegisteredUserController extends Controller
     // Handle registration
     public function store(Request $request)
     {
+        \Illuminate\Support\Facades\Log::info('Registration attempt:', $request->all());
         $request->validate([
             'name' => 'required|string|max:255',
             'email' => 'required|email|max:255|unique:users',
@@ -31,7 +32,29 @@ class RegisteredUserController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
+        // Seed default categories
+        $categories = [
+            ['name' => 'Food', 'type' => 'expense'],
+            ['name' => 'Transport', 'type' => 'expense'],
+            ['name' => 'Rent', 'type' => 'expense'],
+            ['name' => 'School Fee', 'type' => 'expense'],
+            ['name' => 'Entertainment', 'type' => 'expense'],
+            ['name' => 'Salary', 'type' => 'income'],
+            ['name' => 'Bonus', 'type' => 'income'],
+        ];
+
+        foreach ($categories as $category) {
+            \App\Models\Category::create(array_merge($category, ['user_id' => $user->id]));
+        }
+
         Auth::login($user);
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'user' => $user,
+                'message' => 'Registration successful',
+            ], 201);
+        }
 
         return redirect('/dashboard');
     }

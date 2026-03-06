@@ -21,7 +21,7 @@ class TransactionController extends Controller
             'type' => 'required|in:income,expense',
             'category_id' => 'required|exists:categories,id',
             'date' => 'required|date',
-            'description' => 'nullable|string',
+            'note' => 'nullable|string',
         ]);
 
         $transaction = Transaction::create([
@@ -47,7 +47,7 @@ class TransactionController extends Controller
             'type' => 'sometimes|in:income,expense',
             'category_id' => 'sometimes|exists:categories,id',
             'date' => 'sometimes|date',
-            'description' => 'nullable|string',
+            'note' => 'nullable|string',
         ]);
 
         $transaction->update($validated);

@@ -17,6 +17,7 @@ class AuthenticatedSessionController extends Controller
     // Handle login
     public function store(Request $request)
     {
+        \Illuminate\Support\Facades\Log::info('Login attempt:', $request->all());
         $request->validate([
             'email' => 'required|email',
             'password' => 'required',
@@ -24,7 +25,21 @@ class AuthenticatedSessionController extends Controller
 
         if (Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
             $request->session()->regenerate();
+            
+            if ($request->wantsJson()) {
+                return response()->json([
+                    'user' => Auth::user(),
+                    'message' => 'Login successful',
+                ]);
+            }
+
             return redirect()->intended('/dashboard');
+        }
+
+        if ($request->wantsJson()) {
+            return response()->json([
+                'message' => 'The provided credentials do not match our records.',
+            ], 422);
         }
 
         return back()->withErrors([
@@ -35,9 +50,16 @@ class AuthenticatedSessionController extends Controller
     // Handle logout
     public function destroy(Request $request)
     {
-        Auth::logout();
+        \Illuminate\Support\Facades\Log::info('Logout attempt for user: ' . (Auth::user() ? Auth::user()->email : 'none'));
+        
+        Auth::guard('web')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
+
+        if ($request->wantsJson()) {
+            return response()->json(['message' => 'Logged out'], 200);
+        }
+
         return redirect('/');
     }
 }
